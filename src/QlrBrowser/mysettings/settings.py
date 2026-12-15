@@ -20,20 +20,21 @@ class Settings(SettingManager):
         Returns the list of configured base directories, without empty or duplicate entries.
         Migrates the legacy single 'baseDirectory' value when no list has been stored yet.
         """
-        value = self.value('baseDirectories')
+        value = QtCore.QSettings().value(
+            self.setting('baseDirectories').global_name(), [])
         # QSettings returns a plain string instead of a list when the list holds one item
         if isinstance(value, str):
             value = [value] if value else []
         paths = list(value or [])
 
-        if not paths:
+        if not paths and not QtCore.QSettings().contains(self.setting('baseDirectories').global_name()):
             legacy = self.value('baseDirectory')
             if legacy:
                 paths = [legacy]
 
         result = []
         for path in paths:
-            path = (path or '').strip()
+            path = path or ''
             if path and path not in result:
                 result.append(path)
         return result
